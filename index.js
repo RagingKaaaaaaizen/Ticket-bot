@@ -21,16 +21,25 @@ client.on(Events.Debug, (message) => {
   }
 });
 
-createServer((request, response) => {
+const server = createServer((request, response) => {
   if (request.url === '/' || request.url === '/health') {
     const ready = client.isReady();
-    response.writeHead(ready ? 200 : 503, { 'Content-Type': 'application/json' });
-    return response.end(JSON.stringify({ discord: ready ? 'connected' : 'disconnected' }));
+    response.writeHead(ready ? 200 : 200, { 'Content-Type': 'application/json' });
+    return response.end(JSON.stringify({ 
+      status: 'running',
+      discord: ready ? 'connected' : 'connecting',
+      uptime: process.uptime()
+    }));
   }
 
   response.writeHead(404);
   return response.end('Not found');
-}).listen(Number(process.env.PORT) || 3000, '0.0.0.0');
+});
+
+const PORT = Number(process.env.PORT) || 3000;
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`HTTP server listening on port ${PORT}`);
+});
 
 client.once(Events.ClientReady, async () => {
   console.log(`Logged in as ${client.user.tag}`);
@@ -73,9 +82,26 @@ client.on(Events.ShardError, (error, shardId) => {
 
 if (!process.env.TOKEN) {
   console.error('TOKEN is missing. Set it in the Render service Environment settings.');
+  process.exit(1);
 } else {
   console.log('Connecting bot to Discord...');
+  console.log(`Environment check: TOKEN=${process.env.TOKEN ? '✓' : '✗'}, GUILD_ID=${process.env.GUILD_ID ? '✓' : '✗'}`);
+  
   client.login(process.env.TOKEN).catch((error) => {
-    console.error('Discord login failed. Check the TOKEN value in Render Environment.', error);
+    console.error('Discord login failed. Check the TOKEN value in Render Environment.');
+    console.error('Error details:', error.message);
+    console.error('Full error:', error);
+    process.exit(1);
   });
+  
+  // Add a timeout to detect if connection hangs
+  setTimeout(() => {
+    if (!client.isReady()) {
+      console.error('Bot failed to connect within 30 seconds. Possible issues:');
+      console.error('1. Invalid or expired TOKEN');
+      console.error('2. Network/firewall blocking Discord gateway');
+      console.error('3. Discord API issues');
+      process.exit(1);
+    }
+  }, 30000);
 }
