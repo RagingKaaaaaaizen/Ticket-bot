@@ -13,9 +13,10 @@ const { handleInteraction } = require('./src/handlers/interactionCreate');
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 createServer((request, response) => {
-  if (request.url === '/') {
-    response.writeHead(200, { 'Content-Type': 'text/plain' });
-    return response.end('Discord ticket bot is running.');
+  if (request.url === '/' || request.url === '/health') {
+    const ready = client.isReady();
+    response.writeHead(ready ? 200 : 503, { 'Content-Type': 'application/json' });
+    return response.end(JSON.stringify({ discord: ready ? 'connected' : 'disconnected' }));
   }
 
   response.writeHead(404);
@@ -45,4 +46,10 @@ client.once(Events.ClientReady, async () => {
 
 client.on(Events.InteractionCreate, (interaction) => handleInteraction(interaction, client));
 
-client.login(process.env.TOKEN);
+if (!process.env.TOKEN) {
+  console.error('TOKEN is missing. Set it in the Render service Environment settings.');
+} else {
+  client.login(process.env.TOKEN).catch((error) => {
+    console.error('Discord login failed. Check the TOKEN value in Render Environment.', error);
+  });
+}
