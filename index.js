@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { createServer } = require('node:http');
 const {
   ChannelType,
   Client,
@@ -10,6 +11,16 @@ const {
 const { handleInteraction } = require('./src/handlers/interactionCreate');
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
+createServer((request, response) => {
+  if (request.url === '/') {
+    response.writeHead(200, { 'Content-Type': 'text/plain' });
+    return response.end('Discord ticket bot is running.');
+  }
+
+  response.writeHead(404);
+  return response.end('Not found');
+}).listen(Number(process.env.PORT) || 3000, '0.0.0.0');
 
 client.once(Events.ClientReady, async () => {
   console.log(`Logged in as ${client.user.tag}`);
