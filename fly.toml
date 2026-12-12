@@ -1,0 +1,19 @@
+# fly.toml app configuration file generated for ticket-bot
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+
+app = "ticket-bot"
+primary_region = "sjc"
+
+[build]
+
+[http_service]
+  internal_port = 10000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = false
+  min_machines_running = 1
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
