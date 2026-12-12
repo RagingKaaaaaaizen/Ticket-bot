@@ -1,10 +1,11 @@
 services:
-  - type: worker
+  - type: web
     name: discord-ticket-bot
     runtime: node
     plan: free
     buildCommand: npm ci
     startCommand: npm start
+    healthCheckPath: /health
     envVars:
       - key: TOKEN
         sync: false
