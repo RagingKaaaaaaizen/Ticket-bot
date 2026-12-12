@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { createServer } = require('node:http');
+const https = require('node:https');
 const {
   ChannelType,
   Client,
@@ -9,6 +10,20 @@ const {
   SlashCommandBuilder,
 } = require('discord.js');
 const { handleInteraction } = require('./src/handlers/interactionCreate');
+
+// Test network connectivity to Discord API before attempting login
+console.log('Testing network connectivity to Discord API...');
+https.get('https://discord.com/api/v10/gateway', (res) => {
+  let data = '';
+  res.on('data', chunk => data += chunk);
+  res.on('end', () => {
+    console.log(`✅ Discord API is reachable! Status: ${res.statusCode}`);
+    console.log(`Gateway response: ${data}`);
+  });
+}).on('error', (err) => {
+  console.error('❌ Cannot reach Discord API:', err.message);
+  console.error('Network connectivity issue detected!');
+});
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
