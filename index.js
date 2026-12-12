@@ -12,6 +12,15 @@ const { handleInteraction } = require('./src/handlers/interactionCreate');
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
+client.on(Events.Debug, (message) => {
+  if (
+    message.includes('Preparing to connect to the gateway') ||
+    message.includes('Fetched Gateway Information')
+  ) {
+    console.log(`Discord.js: ${message}`);
+  }
+});
+
 createServer((request, response) => {
   if (request.url === '/' || request.url === '/health') {
     const ready = client.isReady();
