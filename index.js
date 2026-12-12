@@ -12,16 +12,9 @@ const { handleInteraction } = require('./src/handlers/interactionCreate');
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
+// Log ALL debug messages to see what's happening
 client.on(Events.Debug, (message) => {
-  if (
-    message.includes('Preparing to connect to the gateway') ||
-    message.includes('Fetched Gateway Information') ||
-    message.includes('Identifying') ||
-    message.includes('Ready') ||
-    message.includes('Session')
-  ) {
-    console.log(`Discord.js: ${message}`);
-  }
+  console.log(`[DEBUG] ${message}`);
 });
 
 const server = createServer((request, response) => {
@@ -80,7 +73,15 @@ client.on(Events.ShardDisconnect, (closeEvent, shardId) => {
 });
 
 client.on(Events.ShardError, (error, shardId) => {
-  console.error(`Discord gateway error (shard ${shardId}):`, error);
+  console.error(`❌ Discord gateway error (shard ${shardId}):`, error);
+});
+
+client.on(Events.Error, (error) => {
+  console.error(`❌ Client error:`, error);
+});
+
+client.on(Events.Warn, (warning) => {
+  console.warn(`⚠️ Warning:`, warning);
 });
 
 if (!process.env.TOKEN) {
@@ -94,13 +95,19 @@ if (!process.env.TOKEN) {
   console.log(`Environment check: TOKEN=${process.env.TOKEN ? '✓' : '✗'}, GUILD_ID=${process.env.GUILD_ID ? '✓' : '✗'}`);
   
   console.log('Attempting login...');
-  client.login(process.env.TOKEN).catch((error) => {
+  
+  const loginPromise = client.login(process.env.TOKEN);
+  
+  loginPromise.then(() => {
+    console.log('✅ login() promise resolved successfully');
+  }).catch((error) => {
     console.error('❌ Discord login() promise rejected!');
     console.error('Error name:', error.name);
     console.error('Error message:', error.message);
-    console.error('Error code:', error.code);
-    console.error('HTTP status:', error.status);
-    console.error('Full error:', JSON.stringify(error, null, 2));
+    console.error('Error code:', error.code || 'N/A');
+    console.error('HTTP status:', error.status || 'N/A');
+    console.error('Request data:', error.requestData || 'N/A');
+    console.error('Full error:', error);
     process.exit(1);
   });
   
