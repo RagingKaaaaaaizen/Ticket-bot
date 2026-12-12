@@ -15,7 +15,10 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 client.on(Events.Debug, (message) => {
   if (
     message.includes('Preparing to connect to the gateway') ||
-    message.includes('Fetched Gateway Information')
+    message.includes('Fetched Gateway Information') ||
+    message.includes('Identifying') ||
+    message.includes('Ready') ||
+    message.includes('Session')
   ) {
     console.log(`Discord.js: ${message}`);
   }
@@ -85,22 +88,30 @@ if (!process.env.TOKEN) {
   process.exit(1);
 } else {
   console.log('Connecting bot to Discord...');
+  const tokenPrefix = process.env.TOKEN.substring(0, 30);
+  console.log(`Token starts with: ${tokenPrefix}...`);
+  console.log(`Token length: ${process.env.TOKEN.length} characters`);
   console.log(`Environment check: TOKEN=${process.env.TOKEN ? '✓' : '✗'}, GUILD_ID=${process.env.GUILD_ID ? '✓' : '✗'}`);
   
+  console.log('Attempting login...');
   client.login(process.env.TOKEN).catch((error) => {
-    console.error('Discord login failed. Check the TOKEN value in Render Environment.');
-    console.error('Error details:', error.message);
-    console.error('Full error:', error);
+    console.error('❌ Discord login() promise rejected!');
+    console.error('Error name:', error.name);
+    console.error('Error message:', error.message);
+    console.error('Error code:', error.code);
+    console.error('HTTP status:', error.status);
+    console.error('Full error:', JSON.stringify(error, null, 2));
     process.exit(1);
   });
   
   // Add a timeout to detect if connection hangs
   setTimeout(() => {
     if (!client.isReady()) {
-      console.error('Bot failed to connect within 30 seconds. Possible issues:');
-      console.error('1. Invalid or expired TOKEN');
-      console.error('2. Network/firewall blocking Discord gateway');
+      console.error('⏱️ Bot failed to connect within 30 seconds. Possible issues:');
+      console.error('1. Invalid or expired TOKEN - regenerate at https://discord.com/developers/applications');
+      console.error('2. Network/firewall blocking Discord gateway (wss://gateway.discord.gg)');
       console.error('3. Discord API issues');
+      console.error('4. Token was revoked because it was exposed publicly');
       process.exit(1);
     }
   }, 30000);
