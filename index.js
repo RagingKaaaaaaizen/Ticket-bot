@@ -130,6 +130,7 @@ if (!process.env.TOKEN) {
     console.error('This usually means:');
     console.error('- The token was rejected by Discord (invalid/revoked)');
     console.error('- Network cannot reach Discord API (api.discord.com)');
+    console.error('- Discord/Cloudflare is rate-limiting this server');
   }, 10000);
   
   loginPromise.then(() => {
@@ -155,21 +156,33 @@ if (!process.env.TOKEN) {
     }
     
     console.error('Full error:', error);
-    process.exit(1);
+    
+    // If rate limited, wait before exiting to avoid rapid restarts
+    if (error.status === 429 || error.code === 1015) {
+      console.error('');
+      console.error('🔴 RATE LIMITED BY DISCORD/CLOUDFLARE!');
+      console.error('Waiting 60 seconds before exiting to avoid making it worse...');
+      setTimeout(() => process.exit(1), 60000);
+    } else {
+      process.exit(1);
+    }
   });
   
   // Add a timeout to detect if connection hangs
   setTimeout(() => {
     if (!client.isReady()) {
-      console.error('⏱️ Bot failed to connect within 30 seconds. Possible issues:');
-      console.error('1. Invalid or expired TOKEN - regenerate at https://discord.com/developers/applications');
-      console.error('2. Network/firewall blocking Discord gateway (wss://gateway.discord.gg)');
-      console.error('3. Discord API issues');
-      console.error('4. Token was revoked because it was exposed publicly');
+      console.error('⏱️ Bot failed to connect within 60 seconds.');
       console.error('');
-      console.error('🔴 MOST LIKELY: Your token MTU4MTMwMTE1Mjc4MjIyMTM2NA is INVALID/REVOKED');
-      console.error('You MUST regenerate it in Discord Developer Portal!');
-      process.exit(1);
+      console.error('🔴 LIKELY CAUSE: Discord/Cloudflare Rate Limit (HTTP 429 / Error 1015)');
+      console.error('Render\'s shared IPs may be temporarily blocked by Discord.');
+      console.error('');
+      console.error('Solutions:');
+      console.error('1. Wait 30-60 minutes for rate limit to clear');
+      console.error('2. Upgrade to Render paid plan (dedicated IP)');
+      console.error('3. Use a different hosting provider');
+      console.error('');
+      console.error('Waiting 60 seconds before restart to reduce rate limit impact...');
+      setTimeout(() => process.exit(1), 60000);
     }
-  }, 30000);
+  }, 60000);
 }
