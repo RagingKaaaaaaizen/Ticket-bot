@@ -3,6 +3,7 @@ const { buildTicketPanel, ticketCategories } = require('../components/ticketPane
 const { buildTicketModal, readTicketAnswers } = require('../components/ticketModal');
 const { findOpenTicket, createTicket, closeTicket, setTicketCategoryId, getTicketCategoryId } = require('../services/ticketService');
 const { handleSellerStatusChange } = require('../services/sellerStatusService');
+const { setStatusChannelId } = require('../services/statusChannelService');
 
 async function handleInteraction(interaction, client) {
   try {
@@ -24,6 +25,18 @@ async function handleInteraction(interaction, client) {
       
       return interaction.reply({
         content: `✅ Ticket category set to ${category}. All new tickets will be created there.`,
+        flags: MessageFlags.Ephemeral,
+      });
+    }
+
+    if (interaction.isChatInputCommand() && interaction.commandName === 'setstatuschannel') {
+      const channel = interaction.options.getChannel('channel', true);
+      
+      // Store the status channel ID for this guild
+      setStatusChannelId(interaction.guild.id, channel.id);
+      
+      return interaction.reply({
+        content: `✅ Status channel set to ${channel}. Order status updates will be posted there.`,
         flags: MessageFlags.Ephemeral,
       });
     }

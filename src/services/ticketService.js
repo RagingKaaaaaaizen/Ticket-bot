@@ -7,6 +7,7 @@ const {
 const { buildCloseTicketRow } = require('../components/ticketPanel');
 const { buildSellerStatusMenu } = require('../components/sellerStatus');
 const { categoryLabels } = require('../components/ticketModal');
+const { updateStatusChannel, removeFromStatusChannel } = require('./statusChannelService');
 
 // Store category IDs per guild (in-memory)
 // For production, consider using a database
@@ -95,6 +96,19 @@ async function createTicket(interaction, client, category, answers) {
     components,
   });
 
+  // Post to status channel if this is an order ticket
+  if (category === 'order') {
+    const orderInfo = {
+      customerId: interaction.user.id,
+      customerName: interaction.user.username,
+      orderDetails: answers.map(field => `**${field.name}:** ${field.value}`).join('\n'),
+      status: 'pending',
+      createdAt: Date.now(),
+    };
+    
+    await updateStatusChannel(interaction.guild, channel, orderInfo);
+  }
+
   return interaction.editReply({ content: `Your ticket is ready: ${channel}` });
 }
 
@@ -110,6 +124,10 @@ async function closeTicket(interaction) {
   }
 
   await interaction.reply({ content: 'Closing this ticket in 5 seconds...', flags: MessageFlags.Ephemeral });
+  
+  // Remove from status channel before deleting
+  await removeFromStatusChannel(interaction.guild, interaction.channel.id);
+  
   setTimeout(() => interaction.channel.delete().catch(console.error), 5000);
 }
 

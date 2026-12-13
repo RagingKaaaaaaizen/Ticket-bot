@@ -77,8 +77,22 @@ client.once(Events.ClientReady, async () => {
         .addChannelTypes(ChannelType.GuildCategory)
         .setRequired(true));
 
-    await guild.commands.set([setupCommand.toJSON(), setCategoryCommand.toJSON()]);
-    console.log('Slash commands /setup and /setcategory registered.');
+    const setStatusChannelCommand = new SlashCommandBuilder()
+      .setName('setstatuschannel')
+      .setDescription('Set the channel to display order status updates')
+      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+      .addChannelOption((option) => option
+        .setName('channel')
+        .setDescription('The channel for status updates')
+        .addChannelTypes(ChannelType.GuildText)
+        .setRequired(true));
+
+    await guild.commands.set([
+      setupCommand.toJSON(), 
+      setCategoryCommand.toJSON(),
+      setStatusChannelCommand.toJSON(),
+    ]);
+    console.log('Slash commands registered: /setup, /setcategory, /setstatuschannel');
   } catch (err) {
     console.error('Could not register commands. Check GUILD_ID and that the bot is in the server.', err);
   }
