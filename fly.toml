@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for ticket-bot-l2bf8a on 2026-12-12T16:53:06Z
+# fly.toml app configuration file generated for ticket-bot-l2bf8a on 2026-12-13T05:13:12Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
@@ -7,10 +7,11 @@ app = 'ticket-bot-l2bf8a'
 primary_region = 'iad'
 
 [build]
+
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = 'off'
+  auto_stop_machines = false
   auto_start_machines = false
   min_machines_running = 1
 
@@ -18,3 +19,8 @@ primary_region = 'iad'
   memory = '256mb'
   cpu_kind = 'shared'
   cpus = 1
+
+[[restart]]
+  policy = 'always'
+  processes = ['app']
+  retries = 10
