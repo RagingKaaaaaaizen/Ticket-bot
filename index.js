@@ -50,6 +50,22 @@ const server = createServer((request, response) => {
 const PORT = Number(process.env.PORT) || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`HTTP server listening on port ${PORT}`);
+  
+  // Keep-alive: Ping ourselves every 5 minutes to prevent Fly.io from stopping
+  if (process.env.FLY_APP_NAME) {
+    setInterval(() => {
+      const https = require('node:https');
+      const hostname = `${process.env.FLY_APP_NAME}.fly.dev`;
+      
+      https.get(`https://${hostname}/health`, (res) => {
+        console.log(`Keep-alive ping: ${res.statusCode}`);
+      }).on('error', (err) => {
+        console.error('Keep-alive ping failed:', err.message);
+      });
+    }, 5 * 60 * 1000); // Every 5 minutes
+    
+    console.log('Keep-alive system started (pings every 5 minutes)');
+  }
 });
 
 client.once(Events.ClientReady, async () => {
