@@ -5,6 +5,7 @@ const {
   PermissionFlagsBits,
 } = require('discord.js');
 const { buildCloseTicketRow } = require('../components/ticketPanel');
+const { buildSellerStatusMenu } = require('../components/sellerStatus');
 const { categoryLabels } = require('../components/ticketModal');
 
 // Store category IDs per guild (in-memory)
@@ -80,10 +81,18 @@ async function createTicket(interaction, client, category, answers) {
     .setDescription(`Opened by ${interaction.user}`)
     .addFields(answers);
 
+  // Build components based on ticket category
+  const components = [buildCloseTicketRow()];
+  
+  // Add seller status menu only for order tickets
+  if (category === 'order') {
+    components.unshift(buildSellerStatusMenu());
+  }
+
   await channel.send({
     content: `Hi ${interaction.user}, <@&${process.env.STAFF_ROLE_ID}> will help you shortly.`,
     embeds: [detailsEmbed],
-    components: [buildCloseTicketRow()],
+    components,
   });
 
   return interaction.editReply({ content: `Your ticket is ready: ${channel}` });

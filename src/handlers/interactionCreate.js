@@ -2,6 +2,7 @@ const { MessageFlags } = require('discord.js');
 const { buildTicketPanel, ticketCategories } = require('../components/ticketPanel');
 const { buildTicketModal, readTicketAnswers } = require('../components/ticketModal');
 const { findOpenTicket, createTicket, closeTicket, setTicketCategoryId, getTicketCategoryId } = require('../services/ticketService');
+const { handleSellerStatusChange } = require('../services/sellerStatusService');
 
 async function handleInteraction(interaction, client) {
   try {
@@ -48,6 +49,10 @@ async function handleInteraction(interaction, client) {
 
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       return createTicket(interaction, client, category, readTicketAnswers(interaction, category));
+    }
+
+    if (interaction.isStringSelectMenu() && interaction.customId === 'seller_status') {
+      return handleSellerStatusChange(interaction);
     }
 
     if (interaction.isButton() && interaction.customId === 'close_ticket') {
