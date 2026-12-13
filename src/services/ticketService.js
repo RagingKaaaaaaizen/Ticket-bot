@@ -7,6 +7,18 @@ const {
 const { buildCloseTicketRow } = require('../components/ticketPanel');
 const { categoryLabels } = require('../components/ticketModal');
 
+// Store category IDs per guild (in-memory)
+// For production, consider using a database
+const guildTicketCategories = new Map();
+
+function setTicketCategoryId(guildId, categoryId) {
+  guildTicketCategories.set(guildId, categoryId);
+}
+
+function getTicketCategoryId(guildId) {
+  return guildTicketCategories.get(guildId) || process.env.CATEGORY_ID || null;
+}
+
 function findOpenTicket(guild, userId) {
   return guild.channels.cache.find((channel) =>
     channel.type === ChannelType.GuildText && channel.topic === `ticket-owner:${userId}`
@@ -52,10 +64,12 @@ async function createTicket(interaction, client, category, answers) {
     },
   ];
 
+  const ticketCategoryId = getTicketCategoryId(interaction.guild.id);
+
   const channel = await interaction.guild.channels.create({
     name: channelName,
     type: ChannelType.GuildText,
-    parent: process.env.CATEGORY_ID || null,
+    parent: ticketCategoryId,
     topic: `ticket-owner:${interaction.user.id}`,
     permissionOverwrites,
   });
@@ -90,4 +104,4 @@ async function closeTicket(interaction) {
   setTimeout(() => interaction.channel.delete().catch(console.error), 5000);
 }
 
-module.exports = { findOpenTicket, createTicket, closeTicket };
+module.exports = { findOpenTicket, createTicket, closeTicket, setTicketCategoryId, getTicketCategoryId };

@@ -64,6 +64,11 @@ client.once(Events.ClientReady, async () => {
         .setName('channel')
         .setDescription('The channel where the ticket panel will be posted')
         .addChannelTypes(ChannelType.GuildText)
+        .setRequired(true))
+      .addChannelOption((option) => option
+        .setName('category')
+        .setDescription('The category where ticket channels will be created')
+        .addChannelTypes(ChannelType.GuildCategory)
         .setRequired(true));
 
     await guild.commands.set([setupCommand.toJSON()]);
