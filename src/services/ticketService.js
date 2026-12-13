@@ -7,7 +7,7 @@ const {
 const { buildCloseTicketRow } = require('../components/ticketPanel');
 const { buildSellerStatusMenu } = require('../components/sellerStatus');
 const { categoryLabels } = require('../components/ticketModal');
-const { updateStatusChannel, removeFromStatusChannel } = require('./statusChannelService');
+const { updateStatusChannel } = require('./statusChannelService');
 
 // Store category IDs per guild (in-memory)
 // For production, consider using a database
@@ -123,11 +123,44 @@ async function closeTicket(interaction) {
     });
   }
 
+  // Update status channel to show ticket is closed
+  const customerId = interaction.channel.topic.replace('ticket-owner:', '');
+  const customer = await interaction.guild.members.fetch(customerId).catch(() => null);
+  
+  if (customer) {
+    // Get order details from the channel
+    const messages = await interaction.channel.messages.fetch({ limit: 10 });
+    const firstMessage = messages.last();
+    let orderDetails = 'No details available';
+    
+    if (firstMessage?.embeds?.[0]?.fields) {
+      orderDetails = firstMessage.embeds[0].fields
+        .map(field => `**${field.name}:** ${field.value}`)
+        .join('\n');
+    }
+
+    // Check current status from channel name
+    const channelName = interaction.channel.name;
+    let currentStatus = 'pending';
+    if (channelName.includes('-processing')) currentStatus = 'processing';
+    else if (channelName.includes('-noted')) currentStatus = 'noted';
+    else if (channelName.includes('-completed')) currentStatus = 'completed';
+
+    const orderInfo = {
+      customerId: customer.id,
+      customerName: customer.user.username,
+      orderDetails,
+      status: currentStatus,
+      createdAt: interaction.channel.createdTimestamp,
+      updatedAt: Date.now(),
+      closedAt: Date.now(),
+      closedBy: interaction.user.id,
+    };
+
+    await updateStatusChannel(interaction.guild, interaction.channel, orderInfo);
+  }
+
   await interaction.reply({ content: 'Closing this ticket in 5 seconds...', flags: MessageFlags.Ephemeral });
-  
-  // Remove from status channel before deleting
-  await removeFromStatusChannel(interaction.guild, interaction.channel.id);
-  
   setTimeout(() => interaction.channel.delete().catch(console.error), 5000);
 }
 

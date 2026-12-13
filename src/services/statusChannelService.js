@@ -82,12 +82,29 @@ function createOrderEmbed(orderInfo, ticketChannel) {
     .setFooter({ text: `Ticket: ${ticketChannel.id}` })
     .setTimestamp();
 
-  if (orderInfo.updatedAt) {
+  if (orderInfo.updatedAt && !orderInfo.closedAt) {
     embed.addFields({
       name: '🔄 Last Updated',
       value: `<t:${Math.floor(orderInfo.updatedAt / 1000)}:R>`,
       inline: true,
     });
+  }
+
+  if (orderInfo.closedAt) {
+    embed.addFields([
+      {
+        name: '🔒 Closed',
+        value: `<t:${Math.floor(orderInfo.closedAt / 1000)}:R>`,
+        inline: true,
+      },
+      {
+        name: '👮 Closed By',
+        value: `<@${orderInfo.closedBy}>`,
+        inline: true,
+      },
+    ]);
+    // Add a visual indicator that ticket is closed
+    embed.setTitle(`${emoji} Order for @${orderInfo.customerName} (CLOSED)`);
   }
 
   return embed;
