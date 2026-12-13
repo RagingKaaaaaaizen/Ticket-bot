@@ -23,6 +23,7 @@ Required environment variables:
 
 - `/setup channel:#channel` - Post the ticket panel in a channel
 - `/setcategory category:Category` - Set where ticket channels are created
+- `/setstatuschannel channel:#status` - Set the channel for order status tracking
 
 ## Setup Instructions
 
