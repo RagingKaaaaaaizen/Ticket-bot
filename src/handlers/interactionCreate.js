@@ -1,20 +1,28 @@
 const { MessageFlags } = require('discord.js');
 const { buildTicketPanel, ticketCategories } = require('../components/ticketPanel');
 const { buildTicketModal, readTicketAnswers } = require('../components/ticketModal');
-const { findOpenTicket, createTicket, closeTicket, setTicketCategoryId } = require('../services/ticketService');
+const { findOpenTicket, createTicket, closeTicket, setTicketCategoryId, getTicketCategoryId } = require('../services/ticketService');
 
 async function handleInteraction(interaction, client) {
   try {
     if (interaction.isChatInputCommand() && interaction.commandName === 'setup') {
       const channel = interaction.options.getChannel('channel', true);
+      
+      await channel.send(buildTicketPanel());
+      return interaction.reply({
+        content: `Ticket panel posted in ${channel}.`,
+        flags: MessageFlags.Ephemeral,
+      });
+    }
+
+    if (interaction.isChatInputCommand() && interaction.commandName === 'setcategory') {
       const category = interaction.options.getChannel('category', true);
       
       // Store the category ID for this guild
       setTicketCategoryId(interaction.guild.id, category.id);
       
-      await channel.send(buildTicketPanel());
       return interaction.reply({
-        content: `Ticket panel posted in ${channel}. Tickets will be created in ${category}.`,
+        content: `✅ Ticket category set to ${category}. All new tickets will be created there.`,
         flags: MessageFlags.Ephemeral,
       });
     }

@@ -56,6 +56,7 @@ client.once(Events.ClientReady, async () => {
   console.log(`Logged in as ${client.user.tag}`);
   try {
     const guild = await client.guilds.fetch(process.env.GUILD_ID);
+    
     const setupCommand = new SlashCommandBuilder()
       .setName('setup')
       .setDescription('Post the ticket panel in a selected channel')
@@ -64,17 +65,22 @@ client.once(Events.ClientReady, async () => {
         .setName('channel')
         .setDescription('The channel where the ticket panel will be posted')
         .addChannelTypes(ChannelType.GuildText)
-        .setRequired(true))
+        .setRequired(true));
+
+    const setCategoryCommand = new SlashCommandBuilder()
+      .setName('setcategory')
+      .setDescription('Set the category where ticket channels will be created')
+      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
       .addChannelOption((option) => option
         .setName('category')
-        .setDescription('The category where ticket channels will be created')
+        .setDescription('The category for ticket channels')
         .addChannelTypes(ChannelType.GuildCategory)
         .setRequired(true));
 
-    await guild.commands.set([setupCommand.toJSON()]);
-    console.log('Slash command /setup registered.');
+    await guild.commands.set([setupCommand.toJSON(), setCategoryCommand.toJSON()]);
+    console.log('Slash commands /setup and /setcategory registered.');
   } catch (err) {
-    console.error('Could not register /setup. Check GUILD_ID and that the bot is in the server.', err);
+    console.error('Could not register commands. Check GUILD_ID and that the bot is in the server.', err);
   }
 });
 
